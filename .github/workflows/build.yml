@@ -1,0 +1,59 @@
+name: Construire l'app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Tester le score et la lecture des adresses
+        run: swift test
+        working-directory: WorthItCore
+
+      - name: Créer le projet Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compiler sans signature
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project WorthIt.xcodeproj \
+            -scheme WorthIt \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee xcodebuild.log
+
+      - name: Emballer l'app
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/WorthIt.app Payload/
+          zip -qry WorthIt.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WorthIt
+          path: WorthIt.ipa
+          if-no-files-found: error
+
+      - name: Garder le journal en cas d'erreur
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: journal
+          path: xcodebuild.log
+          if-no-files-found: ignore
