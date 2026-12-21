@@ -1,0 +1,45 @@
+name: WorthIt
+
+options:
+  bundleIdPrefix: be.worthit
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+
+packages:
+  WorthItCore:
+    path: WorthItCore
+
+targets:
+  WorthIt:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: WorthItCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: "Worth It?"
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        CFBundleDevelopmentRegion: fr
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSLocationWhenInUseUsageDescription: Worth It calcule le trajet entre toi et le resto.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Worth It calcule le trajet pendant que ton app de livraison est à l'écran.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: be.worthit.app
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+schemes:
+  WorthIt:
+    build:
+      targets:
+        WorthIt: all
